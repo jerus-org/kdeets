@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- chore-baseline audit and bump toolkit to 8.1.1(pr [#266])
+
 ### Fixed
 
 - deps: update rust crate tame-index to 0.27.1(pr [#255])
@@ -715,6 +719,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#257]: https://github.com/jerus-org/kdeets/pull/257
 [#258]: https://github.com/jerus-org/kdeets/pull/258
 [#259]: https://github.com/jerus-org/kdeets/pull/259
+[#266]: https://github.com/jerus-org/kdeets/pull/266
 [Unreleased]: https://github.com/jerus-org/kdeets/compare/v0.1.34...HEAD
 [0.1.34]: https://github.com/jerus-org/kdeets/compare/v0.1.33...v0.1.34
 [0.1.33]: https://github.com/jerus-org/kdeets/compare/v0.1.32...v0.1.33
