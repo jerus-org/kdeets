@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: lock file maintenance(pr [#258])
 - deps: lock file maintenance(pr [#259])
 - deps: update rust crate clap to 4.6.10(pr [#260])
+- deps: update rust crate env_logger to 0.11.12(pr [#261])
 
 ## [0.1.34] - 2026-10-22
 
@@ -724,6 +725,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#266]: https://github.com/jerus-org/kdeets/pull/266
 [#267]: https://github.com/jerus-org/kdeets/pull/267
 [#260]: https://github.com/jerus-org/kdeets/pull/260
+[#261]: https://github.com/jerus-org/kdeets/pull/261
 [Unreleased]: https://github.com/jerus-org/kdeets/compare/v0.1.34...HEAD
 [0.1.34]: https://github.com/jerus-org/kdeets/compare/v0.1.33...v0.1.34
 [0.1.33]: https://github.com/jerus-org/kdeets/compare/v0.1.32...v0.1.33
