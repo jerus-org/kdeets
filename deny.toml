@@ -8,7 +8,14 @@
 # More documentation for the advisories section can be found here:
 # https://embarkstudios.github.io/cargo-deny/checks/advisories/cfg.html
 [advisories]
-ignore = []
+ignore = [
+    # RUSTSEC-2026-0542: humantime is unmaintained (informational, no patched
+    # version exists). Dev-dependency only, via trycmd -> humantime-serde ->
+    # humantime; it is not in the shipped binary. See
+    # https://rustsec.org/advisories/RUSTSEC-2026-0542. Remove this entry once
+    # trycmd no longer depends on humantime.
+    { id = "RUSTSEC-2026-0542", reason = "humantime is unmaintained; dev-dependency only, via trycmd" },
+]
 
 # This section is considered when running `cargo deny check licenses`
 # More documentation for the licenses section can be found here:
