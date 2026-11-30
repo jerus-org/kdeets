@@ -220,9 +220,7 @@ mod tests {
 
     #[test]
     fn dependency_rust_version_unspecified_for_invalid_requirement() {
-        let result = dependency_rust_version("not a requirement", |_| {
-            panic!("lookup must not run for an invalid requirement")
-        });
+        let result = dependency_rust_version("bad req", |_| unreachable!());
         assert_eq!(result.unwrap(), None);
     }
 
