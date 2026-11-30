@@ -40,6 +40,22 @@ impl RustVersions {
     }
 }
 
+// The index holds requirements that cargo itself rejects, so parsing is fallible.
+fn parse_requirement(req: &str) -> Option<VersionReq> {
+    VersionReq::parse(req).ok()
+}
+
+fn dependency_rust_version(
+    req: &str,
+    lookup: impl FnOnce(VersionReq) -> Result<Option<SmolStr>, Error>,
+) -> Result<Option<SmolStr>, Error> {
+    let Some(requirement) = parse_requirement(req) else {
+        log::warn!("treating invalid version requirement {req:?} as unspecified");
+        return Ok(None);
+    };
+    lookup(requirement)
+}
+
 fn get_rust_version(
     index: &ComboIndex,
     name: &str,
@@ -124,13 +140,14 @@ impl RustVersionOutput {
 
         let deps = self.index_crate.most_recent_version().dependencies();
         for dep in deps {
-            let rust_version =
-                get_rust_version(index, dep.crate_name(), dep.version_requirement())?;
+            let rust_version = dependency_rust_version(&dep.req, |requirement| {
+                get_rust_version(index, dep.crate_name(), requirement)
+            })?;
             rust_versions.push(rust_version.clone());
             log::debug!(
                 "    {}   {}  {:?}\n",
                 dep.crate_name(),
-                dep.version_requirement(),
+                dep.req,
                 rust_version,
             );
         }
@@ -188,6 +205,35 @@ mod tests {
 
     use crate::rust_versions::RustVersions;
     use clap::Parser;
+
+    #[test]
+    fn parse_requirement_accepts_valid_requirement() {
+        let req = parse_requirement("^1.2").expect("valid requirement");
+        assert!(req.matches(&Version::parse("1.3.0").unwrap()));
+        assert!(!req.matches(&Version::parse("2.0.0").unwrap()));
+    }
+
+    #[test]
+    fn parse_requirement_rejects_invalid_requirement() {
+        assert!(parse_requirement("not a requirement").is_none());
+    }
+
+    #[test]
+    fn dependency_rust_version_unspecified_for_invalid_requirement() {
+        let result = dependency_rust_version("not a requirement", |_| {
+            panic!("lookup must not run for an invalid requirement")
+        });
+        assert_eq!(result.unwrap(), None);
+    }
+
+    #[test]
+    fn dependency_rust_version_uses_lookup_for_valid_requirement() {
+        let result = dependency_rust_version("^1.2", |req| {
+            assert!(req.matches(&Version::parse("1.3.0").unwrap()));
+            Ok(Some(SmolStr::new("1.80")))
+        });
+        assert_eq!(result.unwrap(), Some(SmolStr::new("1.80")));
+    }
 
     #[test]
     fn test_rust_versions_new() {
