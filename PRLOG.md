@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - chore-add verify-signatures policy(pr [#267])
 - chore-turn on the verify-signatures hard stop(pr [#268])
 - chore-adopt CLAUDE.md and agent signing hook(pr [#270])
+- docs-replace CLAUDE.md with the thin version(pr [#271])
 
 ### Fixed
 
@@ -738,6 +739,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#263]: https://github.com/jerus-org/kdeets/pull/263
 [#265]: https://github.com/jerus-org/kdeets/pull/265
 [#269]: https://github.com/jerus-org/kdeets/pull/269
+[#271]: https://github.com/jerus-org/kdeets/pull/271
 [Unreleased]: https://github.com/jerus-org/kdeets/compare/v0.1.34...HEAD
 [0.1.34]: https://github.com/jerus-org/kdeets/compare/v0.1.33...v0.1.34
 [0.1.33]: https://github.com/jerus-org/kdeets/compare/v0.1.32...v0.1.33
