@@ -1,46 +1,90 @@
 # CLAUDE.md
 
-Rules for Claude Code working in this repository.
+Rules for Claude Code working in this repository. They supplement the
+organisation's shared agent rules, which the session's environment attaches as
+a private repository. If that repository is not attached, say so before the
+first commit and stop until the user confirms.
 
-## Git and pull requests
+## Non-negotiable rules
 
-- Never commit to `main`. Branch from a freshly fetched `origin/main`, named `<type>/<description>` (`feat`, `fix`, `docs`, `chore`, `refactor`). A cloud session works on the branch it was given.
-- Never merge, approve or close a pull request, including your own superseded ones: open it, return the URL, comment, and recommend closure.
-- Stop and report before any commit, amend or push, and wait for "go", "commit and push" or "commit and pr". After a review or fixes, apply them locally, then stop.
-- Stage explicit paths; never `git add -A`.
-- Before pushing to a branch that has a PR, check the PR's state: it may have been merged. A `[new branch]` line on push means a merged branch was re-created.
-- One PR at a time per workpackage: wait for the merge before starting the next unless told otherwise.
-- Never force-push a Renovate branch. A fix needed only because of a Renovate update goes on that PR's branch as a new commit.
-- Prefer merge commits to squash, to keep attribution.
+These hold whether or not the shared rules are loaded.
 
-## Commits
+- Never commit to `main`. Branch from a freshly fetched `origin/main`.
+- Never merge, approve or close a pull request: open it, return the URL, and
+  recommend closure.
+- Stop and report before any commit, amend or push, and wait for "go",
+  "commit and push" or "commit and pr".
+- Commits are signed as the agent's GitHub account, never as
+  `noreply@anthropic.com`. Check `git var GIT_AUTHOR_IDENT` before the first
+  commit.
+- Report a security finding privately, never in a public issue, PR, comment, doc
+  or commit message. Say nothing public about it, not even that one exists.
+- Never print a token or key.
 
-- Conventional Commits, subject under 50 characters, `git commit -s` for the sign-off. Commits are also GPG-signed; see `.claude/hooks/README.md` for the agent identity.
-- A commit made with Claude Code carries these trailers before the sign-off:
+## Overview
 
-  ```
-  Generated-by: claude-code/<version> (model: <model-id>; operator: <operator-email>)
-  Claude-Session: <session-url>
-  ```
+**kdeets** is a command-line tool that queries crates.io for information about a
+crate: the versions of a crate, the Rust versions its dependencies need, and a
+limited local clone of the registry for testing. It ships one crate, `kdeets`
+(library `kdeets_lib` and the binary), to crates.io.
 
-  `<version>` is `claude --version`, `<model-id>` the model serving the session, `<operator-email>` the person directing it.
-- Never write the literal CI-skip token in a commit or PR message.
+## Architecture
 
-## Rust work
+```
+crates/kdeets/
+├── src/
+│   ├── main.rs, lib.rs
+│   ├── crate_versions.rs   # versions for a crate
+│   ├── rust_versions.rs    # Rust versions for dependencies
+│   ├── remote.rs           # HTTP transport for the sparse index
+│   ├── combo.rs            # a remote sparse index or a local registry
+│   ├── setup.rs, setup/    # the limited clone for testing
+│   └── error.rs
+├── tests/
+│   ├── cli_tests.rs        # trycmd snapshots of the CLI
+│   ├── cmd/*.trycmd
+│   └── local_registry/, registry/   # registry fixtures
+└── release.toml, release-hook.sh
+test-reg/                   # a small crate used to build the test registry; excluded from the workspace
+```
 
-- Red/green TDD for all Rust work, features, fixes and refactors: write the failing test, show it fail, then make it pass. Write characterisation tests before refactoring and mutation-check them.
-- Put `#[cfg(test)]` modules at the end of the file with the existing ones. Tests that spawn git or gpg run with `GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1`, give fixtures their own identity, and use an ephemeral `GNUPGHOME`.
-- Before a PR, on every Rust PR even config-only ones, run what CI runs (read `.circleci/config.yml`): `cargo fmt --all -- --check` (revert format drift onto unrelated files), `cargo clippy --all --tests --all-features -- -D warnings`, `cargo nextest run --workspace --all-features`, `cargo test --doc`, `cargo audit`, and `cargo msrv verify`. Re-run the format check after any edit. A new advisory can fail a PR that touches no Rust.
-- Run `/code-review` once per PR, on the final diff, before the commit. Report the findings and stop. Comment-only or docs-only PRs skip it.
-- `rust-version` is the genuine minimum; do not contort code to protect a low MSRV.
+- `deny.toml` (workspace root) is the single source of truth for advisory
+  ignores and license policy. `.cargo/audit.toml` is derived from it by
+  `jci-audit sync`: never edit it by hand.
+- `pcu.toml` holds the `verify-signatures` policy. It is read from `main`, never
+  from the branch under review. Only GitHub App bot addresses go in its allow
+  list; people are trusted by being collaborators with write access.
+- `PRLOG.md` and the crate's `CHANGELOG.md` are generated from the Conventional
+  Commit titles: do not edit them.
 
-## Working practice
+## Development commands
 
-- Fix the root cause, not the symptom. Age is not evidence of soundness.
-- File a follow-up as an issue as soon as it is found, labelled `investigate`, with the evidence, why it was deferred, the options and a recommendation. One item per issue. Security findings are the exception: see the next rule.
-- Report a security finding (a way around a check, an exposed or over-broad credential, a gap in verification) privately, never in a public issue, PR text, comment, doc or commit message. Say nothing public about it, not even that one exists: a placeholder or "moved to a private report" note also draws attention. If unsure whether something is a security finding, treat it as one.
-- Private routes, in order: the repository's private vulnerability reporting (Security tab, "Report a vulnerability"); when the session cannot reach it (the session proxy blocks writes to that API), write a report file (title, severity, description), send it to the user in the same turn with the file-delivery tool, and log it as an issue in the private findings repository `jerus-org/security-findings` (attach it with `add_repo`, push access), assigned to `jerusdp`. That repository is for trusted agents only; `SECURITY.md` never mentions it. Highlight the finding strongly in the chat until the user has filed it.
-- Show a CI gate working, not just an explanation: reintroduce the failure, watch it fail, then revert.
-- Comments state only the rule a reader cannot infer from the code, and describe current behaviour only. History belongs in commits, PRs and issues.
-- Published text (PRs, issues, docs) uses placeholders, not real bot or user identities. Policy files that need real identifiers are the exception. Never print a token or key.
-- Use the Context7 connector (`resolve-library-id`, `query-docs`) for library documentation when it is available.
+```bash
+cargo fmt --all -- --check                              # rustfmt.toml: max_width 100
+cargo clippy --all --tests --all-features -- -D warnings
+cargo nextest run --workspace --all-features            # CI uses the `ci` profile
+cargo test --doc
+cargo audit -D warnings                                 # reads .cargo/audit.toml
+cargo msrv verify                                       # workstation tool
+```
+
+## Repository-specific rules
+
+- Edition 2024. `rust-version` is 1.89: keep it in step with
+  `min_rust_version` in `.circleci/config.yml`.
+- Tag prefix: crate `kdeets-v<VERSION>`.
+- A release rewrites the version text in `README.md` and in
+  `tests/cmd/version.trycmd`: do not edit those version strings by hand.
+- `setup::output::tests::test_initialise_local_registry_permission_error`
+  fails when run as root, as in a cloud session, on an unmodified `main`; it
+  passes in CI.
+
+## CI/CD
+
+CircleCI, 3-file model (`.circleci/{config.yml,release.yml,update_prlog.yml}`)
+on `jerus-org/circleci-toolkit` (version pinned in those files, bumped by
+Renovate). Tests run with nextest and coverage is uploaded. Release calculates
+versions before an approval gate, then `toolkit/release_crate` and
+`toolkit/release_prlog`; `release.toml` signs the commit and tag and
+consolidates the commits. A pull request runs `verify_commit_signatures`, which
+reads `pcu.toml` from `main`.
