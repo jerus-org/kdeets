@@ -26,7 +26,7 @@ rustls = { version = "0.23.46", default-features = false, features = ["ring"] }
 semver = "1.0.28"
 smol_str = "0.3.7"
 tame-index = { version = "0.28.0", features = ["local-builder"] }
-thiserror = "2.0.21"
+thiserror = "2.0.24"
 
 
 
