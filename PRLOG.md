@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: update dependency toolkit to v8.1.3(pr [#274])
 - deps: update rust crate env_logger to 0.11.13(pr [#275])
 - deps: update rust crate rustls to 0.23.49(pr [#276])
+- deps: update rust crate tame-index to 0.28.1(pr [#277])
 
 ## [0.1.34] - 2026-10-22
 
@@ -750,6 +751,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#274]: https://github.com/jerus-org/kdeets/pull/274
 [#275]: https://github.com/jerus-org/kdeets/pull/275
 [#276]: https://github.com/jerus-org/kdeets/pull/276
+[#277]: https://github.com/jerus-org/kdeets/pull/277
 [Unreleased]: https://github.com/jerus-org/kdeets/compare/v0.1.34...HEAD
 [0.1.34]: https://github.com/jerus-org/kdeets/compare/v0.1.33...v0.1.34
 [0.1.33]: https://github.com/jerus-org/kdeets/compare/v0.1.32...v0.1.33
