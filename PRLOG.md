@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: lock file maintenance(pr [#283])
 - deps: update rust crate reqwest to 0.13.6(pr [#280])
 - deps: update rust crate thiserror to 2.0.32(pr [#281])
+- deps: update dependency toolkit to v9(pr [#282])
 
 ## [0.1.34] - 2026-10-22
 
@@ -762,6 +763,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#283]: https://github.com/jerus-org/kdeets/pull/283
 [#280]: https://github.com/jerus-org/kdeets/pull/280
 [#281]: https://github.com/jerus-org/kdeets/pull/281
+[#282]: https://github.com/jerus-org/kdeets/pull/282
 [Unreleased]: https://github.com/jerus-org/kdeets/compare/v0.1.34...HEAD
 [0.1.34]: https://github.com/jerus-org/kdeets/compare/v0.1.33...v0.1.34
 [0.1.33]: https://github.com/jerus-org/kdeets/compare/v0.1.32...v0.1.33
